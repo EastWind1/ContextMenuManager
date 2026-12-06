@@ -91,12 +91,6 @@ pnpm tauri build
 
 GNU 链接阶段可能出现 `.rsrc merge failure: multiple non-default manifests` 警告，但不影响生成 exe；推荐使用 MSVC 做发行构建。
 
-### 输出
-
-```text
-src-tauri/target/release/ContextMenuManagerRS.exe
-src-tauri/target/release/bundle/nsis/ContextMenuManagerRS_0.1.0_x64-setup.exe
-```
 
 ### GitHub Release
 

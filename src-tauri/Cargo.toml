@@ -1,6 +1,6 @@
 [package]
 name = "context-menu-manager-rs"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 description = "A Windows context menu manager with a Tauri + Vue 3 interface"
 license = "GPL-3.0"

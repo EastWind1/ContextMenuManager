@@ -1,7 +1,7 @@
 {
   "name": "context-menu-manager-rs",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1git",
   "type": "module",
   "scripts": {
     "dev": "vp dev",
