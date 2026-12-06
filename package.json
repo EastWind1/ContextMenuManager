@@ -1,0 +1,29 @@
+{
+  "name": "context-menu-manager-rs",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "tauri": "tauri",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build",
+    "tauri:dev:msvc": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/tauri-msvc.ps1 -Mode dev",
+    "tauri:build:msvc": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/tauri-msvc.ps1 -Mode build"
+  },
+  "dependencies": {
+    "@element-plus/icons-vue": "^2.3.2",
+    "@tauri-apps/api": "^2.13.0",
+    "element-plus": "^2.14.9",
+    "vue": "^3.5.47"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.0",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "typescript": "~5.9.3",
+    "vite": "^8.4.1",
+    "vue-tsc": "^3.4.0"
+  }
+}

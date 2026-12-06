@@ -1,72 +1,62 @@
-**简体中文** | **[English](README-en.md)**
-# ContextMenuManager
-![](Logo/Logo.png)
-------
-> 🖱️ 一个纯粹的Windows右键菜单管理程序
+# ContextMenuManager RS
 
-## 程序下载
-* [最新版本][Latest]<br>
-  [GitHub Releases][GitHub Releases]<br>
-  [Gitee Releases][Gitee Releases]<br>
-* 下载说明：在Assets文件列表里面下载zip（建议）或者直接下载exe
-* .NET版本说明：程序分为.NET3.5版和.NET4.0版，均适用于Win10、8.1、8、7、Vista系统<br>
-  win7自带.NET3.5，win8、win8.1、win10自带.NET4.0以上版本，Vista系统既不自带.NET3.5也不自带4.0以上版本<br>
-  自带.NET可直接运行程序，不自带则需要安装对应版本的[.NET Framework运行库][.NET Framework]
+一个面向 **Windows 10 / Windows 11** 的现代右键菜单管理器，使用 Tauri 2 + Vue 3 + TypeScript 重写。
 
-## 主要功能
-* 启用或禁用文件、文件夹、新建、发送到、打开方式、自定义文件格式、IE浏览器、WinX等右键菜单项目
-* 对上述场景右键菜单项目进行修改名称、修改图标、导航注册表位置、导航文件位置、永久删除等操作
-* 对上述场景右键菜单自定义添加项目，自定义菜单命令
+## 项目来源
 
-## 兼容性能
-* 适用于Win10、8.1、8、7、Vista
-* 适用于 64bit、32bit CPU 操作系统
-* 适用于高分屏，最佳显示缩放比为150%
-* 程序支持国际化多语言显示，欢迎为此程序制作语言字典
+- 功能划分、场景组织、注册表扫描和启用/禁用思路参考自 [BluePointLilac/ContextMenuManager](https://github.com/BluePointLilac/ContextMenuManager)（原项目使用 C# / WinForms）。
+- 本仓库不是上游官方版本，也不代表上游维护者的立场。
 
-## 运行截图
-![](Screenshot/Screenshot.png)
+## 功能
 
-## 资源引用
-* 程序主图标来自 [EasyIcon][EasyIcon]<br>
-![][AppIcon]
-* [程序按钮图标][AppImage] 主要来自于 [阿里巴巴矢量图标资源库][IconFont]<br>
-![](Screenshot/AppImage.png)
+- 常规场景：文件、文件夹、目录、目录背景、桌面背景、磁盘分区、所有对象、此电脑、回收站、库、新建、发送到、打开方式、WinX。
+- 类型场景：`.lnk`、UWP、`.exe`、自定义扩展名、感知类型、目录类型、未知格式和菜单分析。
+- 工具场景：拖放处理、公共引用（CommandStore）、自定义注册表路径、显卡菜单自检。
+- Shell 项：启用/禁用、重命名、修改命令、修改图标、删除、打开注册表位置、打开文件位置。
+- ShellEx / ShellNew：支持启用/禁用。
+- 全局搜索：跨场景搜索名称、命令、注册表路径、来源和键名，包含已禁用项。
+- 显卡菜单修复：桌面场景同时扫描 `DesktopBackground` 与 `Directory\Background`，支持 32 位注册表视图，并提供显卡菜单自检。
+- Windows 11 菜单分层：区分一级“Win11 新版菜单”和传统“显示更多选项”菜单，支持按类型筛选。
+- 打包应用菜单：识别 Windows 11 Appx/MSIX 右键菜单，例如 **AMD Software: Adrenalin Edition**；支持启用/禁用，需要管理员权限。
+- 注册表备份：可备份当前场景的全部注册表项，也可在详情页导出单个菜单项，并自动生成清单文件。
+- 菜单项图标：优先读取菜单项自带的图标，缺失时回退到系统图标。
+- 现代界面：深色 / 浅色主题、场景导航、状态标签、详情卡片、对话框和消息提示。
 
-## 温馨提示
-* 程序需要对大量的注册表项和文件进行读写删改操作，这些行为比较敏感，<br>
-可能会被 Windows Defender 等误报为病毒，如发生此情况请自行添加进白名单。
+## 使用说明
 
-* 一些特殊菜单项可能会受到其他因素影响导致不会直接显示在右键菜单中，<br>但是按照程序使用的通用规则在此程序中仍会显示为启用，这是正常的现象。
+- 左侧选择场景，中间查看菜单项和详情，右侧查看来源、命令与操作。
+- 顶部搜索框默认搜索当前场景；开启“全局搜索”后跨场景搜索。
+- Windows 11 下可使用“菜单类型”筛选器快速查看新版菜单或传统菜单。
+- 修改注册表前建议先点击“备份注册表”；备份目录默认位于 `%APPDATA%\ContextMenuManagerRS\backups`。
+- 新增菜单项默认写入当前用户注册表，通常不需要管理员权限。
+- 修改或删除系统级项、以及启用/禁用打包应用菜单时，需要以管理员身份运行。
+- 注册表修改通常需要刷新资源管理器；部分操作需要重启 `explorer.exe` 后才会生效。
 
-* 每个右键管理程序禁用菜单方法可能不同，建议不要同时使用多个右键菜单管理程序，<br>
-大部分程序使用简单暴力的备份删除法，此程序尽可能使用了系统提供的键值进行隐藏，<br>
-通过其他程序禁用的菜单项目。请先使用对应程序还原，不然可能无法在此程序中看到它。
+## 注意事项
 
-* 此程序不用于清理未卸载干净的程序，但是可以帮助你快速定位菜单项相关注册表位置和文件位置，<br>你可以根据相关内容进行你的操作。如果你是一个电脑小白，建议只使用启用\禁用功能。
+- 本程序会直接读写注册表、`发送到` 目录和 WinX 目录。请先在测试环境或不重要的系统上验证。
+- 删除注册表项后无法通过本程序撤销，请务必先使用“备份注册表”。
+- 打包应用菜单的启用/禁用需要管理员权限，原始值会自动备份到 `%APPDATA%\ContextMenuManagerRS\packaged_backup.json`。
+- 个别显卡/第三方驱动的右键菜单由驱动自身控制；即使本程序显示为启用，也可能需要在该驱动控制面板中开启。
+- 需要 Windows 10 / Windows 11 和 WebView2 Runtime（Win10/11 通常已自带）。
 
-## 联系作者
-* 程序由我个人独立开发，当然也要感谢 [萌研社][PcMoe] 站长 @坑晨 平时的答疑解惑。<br>
-能力有限，难免出现一些Bug，欢迎大家积极反馈Bug和提出优化建议。
-* 个人B站：[蓝点lilac][Bilibili]（欢迎大家关注我！）
-* 个人邮箱：1617859183@qq.com
+## AI 生成说明
 
-## 捐赠作者
-此程序完全免费，如果你觉得这个程序对你有所帮助，可以通过扫面下方二维码（微信、支付宝、QQ）<br>
-进行捐赠，金额请随意，谢谢你的理解和支持！更加期待你为此项目点亮Star（这对我很重要！）<br>
-[捐赠名单](Donate.md)<br>![][Donate]
+本项目是在 AI 辅助下生成、重构和维护的，代码、文档和默认行为可能存在错误、遗漏或不安全的实现。
 
-## 项目收藏
-[![Stargazers over time](https://starchart.cc/BluePointLilac/ContextMenuManager.svg)](https://starchart.cc/BluePointLilac/ContextMenuManager)
+- 使用前请自行审查代码，尤其是涉及注册表删除、权限提升和系统级修改的部分。
+- 在修改注册表或删除菜单项之前，请先备份注册表，并尽量在虚拟机或测试机上验证。
+- 作者和贡献者不对因使用本程序导致的数据丢失、系统损坏或其他后果承担责任。
+- 如果你不熟悉 Windows 注册表，建议只使用启用/禁用功能和备份功能。
 
-  [Latest]: https://github.com/BluePointLilac/ContextMenuManager/releases/latest
-  [GitHub Releases]: https://github.com/BluePointLilac/ContextMenuManager/releases
-  [Gitee Releases]: https://gitee.com/BluePointLilac/ContextMenuManager/releases
-  [.NET Framework]:https://dotnet.microsoft.com/download/dotnet-framework
-  [EasyIcon]: https://www.easyicon.net/1208132-mouse_icon.html
-  [AppIcon]: ContextMenuManager/Properties/AppIcon.ico
-  [AppImage]: ContextMenuManager/Properties/Resources/Images
-  [IconFont]: https://www.iconfont.cn
-  [PcMoe]: http://www.pcmoe.net
-  [Bilibili]: https://space.bilibili.com/34492771
-  [Donate]: ContextMenuManager/Properties/Resources/Images/Donate.png
+## 开发
+
+架构、命令、构建、测试和故障排查等技术细节见 [AGENT.md](AGENT.md)。
+
+开发环境需要 Node.js、pnpm、Rust stable 和 WebView2；推荐使用 MSVC 工具链。
+
+## 许可与致谢
+
+- 本项目使用 **GPL-3.0** 许可证，详见 [LICENSE](LICENSE)。
+- 感谢 [BluePointLilac/ContextMenuManager](https://github.com/BluePointLilac/ContextMenuManager) 提供的功能与行为参考。
+- 本项目与上游项目无隶属关系。
