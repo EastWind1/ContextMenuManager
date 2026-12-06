@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 use winreg::RegKey;
 
 use crate::config::Settings;
-use crate::registry::{self, classes_candidates, get_dword, get_string, hkcu_classes, RegRef};
+use crate::registry::{self, RegRef, classes_candidates, get_dword, get_string, hkcu_classes};
 use crate::scenes::SceneId;
 use crate::winutil;
 
@@ -1739,7 +1739,11 @@ fn scan_driver_check(settings: &Settings) -> ScanResult {
         items,
         note: format!(
             "已扫描 DesktopBackground 与 Directory\\Background 的 Shell/ShellEx（HKCU、HKLM 64 位{}）。共 {} 项，其中 ShellEx {shellex} 项、显卡/显示相关 {graphics} 项、已禁用 {disabled} 项。",
-            if settings.scan_32bit { "、HKLM 32 位" } else { "" },
+            if settings.scan_32bit {
+                "、HKLM 32 位"
+            } else {
+                ""
+            },
             total
         ),
     }

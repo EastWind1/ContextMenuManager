@@ -162,7 +162,9 @@ impl SceneId {
                 "桌面空白处右键菜单（HKCR\\DesktopBackground）。已同时扫描 Directory\\Background、HKCU/HKLM 以及 32/64 位注册表视图，用于修复 NVIDIA / AMD / Intel 显卡驱动菜单缺失问题。"
             }
             SceneId::Drive => "磁盘分区右键菜单（HKCR\\Drive）",
-            SceneId::AllObjects => "文件、文件夹和快捷方式共用的右键菜单（HKCR\\AllFilesystemObjects）",
+            SceneId::AllObjects => {
+                "文件、文件夹和快捷方式共用的右键菜单（HKCR\\AllFilesystemObjects）"
+            }
             SceneId::Computer => "“此电脑”图标右键菜单",
             SceneId::RecycleBin => "“回收站”图标右键菜单",
             SceneId::Library => "库及其背景的右键菜单",

@@ -119,6 +119,22 @@ export interface RootDto {
   path: string
 }
 
+export type AddDialogKind = 'shell' | 'shellex' | 'openwith'
+
+export interface AddDialogState {
+  visible: boolean
+  kind: AddDialogKind
+  scene: string
+  key: string
+  text: string
+  command: string
+  icon: string
+  rootIndex: number
+  guid: string
+  path: string
+  name: string
+}
+
 export interface ScanResultDto {
   scene: SceneId
   items: ItemDto[]

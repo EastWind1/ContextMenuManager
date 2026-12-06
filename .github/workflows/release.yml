@@ -33,6 +33,7 @@ jobs:
         with:
           node-version: 'lts'
           cache: true
+          run-install: false
       - uses: dtolnay/rust-toolchain@stable
 
       - uses: Swatinem/rust-cache@v2

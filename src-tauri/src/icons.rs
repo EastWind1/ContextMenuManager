@@ -11,18 +11,18 @@ use std::io::Cursor;
 use std::mem::size_of;
 use std::path::{Path, PathBuf};
 
-use base64::{engine::general_purpose::STANDARD, Engine as _};
+use base64::{Engine as _, engine::general_purpose::STANDARD};
 use image::{ImageFormat, RgbaImage};
 use windows_sys::Win32::Graphics::Gdi::{
-    CreateCompatibleDC, DeleteDC, DeleteObject, GetDIBits, GetObjectW, BITMAP, BITMAPINFO,
-    BITMAPINFOHEADER, BI_RGB, DIB_RGB_COLORS, HBITMAP, HGDIOBJ,
+    BI_RGB, BITMAP, BITMAPINFO, BITMAPINFOHEADER, CreateCompatibleDC, DIB_RGB_COLORS, DeleteDC,
+    DeleteObject, GetDIBits, GetObjectW, HBITMAP, HGDIOBJ,
 };
 use windows_sys::Win32::Storage::FileSystem::{
     FILE_ATTRIBUTE_DIRECTORY, FILE_ATTRIBUTE_NORMAL, FILE_FLAGS_AND_ATTRIBUTES,
 };
 use windows_sys::Win32::UI::Shell::{
-    SHDefExtractIconW, SHGetFileInfoW, SHFILEINFOW, SHGFI_ICON, SHGFI_LARGEICON,
-    SHGFI_USEFILEATTRIBUTES,
+    SHDefExtractIconW, SHFILEINFOW, SHGFI_ICON, SHGFI_LARGEICON, SHGFI_USEFILEATTRIBUTES,
+    SHGetFileInfoW,
 };
 use windows_sys::Win32::UI::WindowsAndMessaging::{DestroyIcon, GetIconInfo, HICON, ICONINFO};
 
@@ -311,86 +311,92 @@ fn system_icon(resource: i32) -> Option<IconImage> {
 }
 
 unsafe fn icon_to_image(icon: HICON) -> Option<IconImage> {
-    let mut info: ICONINFO = std::mem::zeroed();
-    if GetIconInfo(icon, &mut info) == 0 {
-        return None;
+    unsafe {
+        let mut info: ICONINFO = std::mem::zeroed();
+        if GetIconInfo(icon, &mut info) == 0 {
+            return None;
+        }
+        let image = if info.hbmColor.is_null() {
+            None
+        } else {
+            bitmap_to_image(info.hbmColor, info.hbmMask)
+        };
+        if !info.hbmColor.is_null() {
+            DeleteObject(info.hbmColor as HGDIOBJ);
+        }
+        if !info.hbmMask.is_null() {
+            DeleteObject(info.hbmMask as HGDIOBJ);
+        }
+        image
     }
-    let image = if info.hbmColor.is_null() {
-        None
-    } else {
-        bitmap_to_image(info.hbmColor, info.hbmMask)
-    };
-    if !info.hbmColor.is_null() {
-        DeleteObject(info.hbmColor as HGDIOBJ);
-    }
-    if !info.hbmMask.is_null() {
-        DeleteObject(info.hbmMask as HGDIOBJ);
-    }
-    image
 }
 
 unsafe fn bitmap_to_image(color: HBITMAP, mask: HBITMAP) -> Option<IconImage> {
-    let mut bitmap: BITMAP = std::mem::zeroed();
-    if GetObjectW(
-        color as HGDIOBJ,
-        size_of::<BITMAP>() as i32,
-        &mut bitmap as *mut _ as *mut c_void,
-    ) == 0
-    {
-        return None;
-    }
-    let width = bitmap.bmWidth;
-    let height = bitmap.bmHeight;
-    if width <= 0 || height <= 0 || width > 512 || height > 512 {
-        return None;
-    }
+    unsafe {
+        let mut bitmap: BITMAP = std::mem::zeroed();
+        if GetObjectW(
+            color as HGDIOBJ,
+            size_of::<BITMAP>() as i32,
+            &mut bitmap as *mut _ as *mut c_void,
+        ) == 0
+        {
+            return None;
+        }
+        let width = bitmap.bmWidth;
+        let height = bitmap.bmHeight;
+        if width <= 0 || height <= 0 || width > 512 || height > 512 {
+            return None;
+        }
 
-    let mut header: BITMAPINFO = std::mem::zeroed();
-    header.bmiHeader.biSize = size_of::<BITMAPINFOHEADER>() as u32;
-    header.bmiHeader.biWidth = width;
-    header.bmiHeader.biHeight = -height;
-    header.bmiHeader.biPlanes = 1;
-    header.bmiHeader.biBitCount = 32;
-    header.bmiHeader.biCompression = BI_RGB;
+        let mut header: BITMAPINFO = std::mem::zeroed();
+        header.bmiHeader.biSize = size_of::<BITMAPINFOHEADER>() as u32;
+        header.bmiHeader.biWidth = width;
+        header.bmiHeader.biHeight = -height;
+        header.bmiHeader.biPlanes = 1;
+        header.bmiHeader.biBitCount = 32;
+        header.bmiHeader.biCompression = BI_RGB;
 
-    let mut pixels = vec![0u8; width as usize * height as usize * 4];
-    if !read_dibits(color, height, &mut header, &mut pixels) {
-        return None;
-    }
+        let mut pixels = vec![0u8; width as usize * height as usize * 4];
+        if !read_dibits(color, height, &mut header, &mut pixels) {
+            return None;
+        }
 
-    // Modern shell icons carry a real alpha channel.  Legacy icons rely on the
-    // monochrome AND mask, which has to be applied manually.
-    let has_alpha = pixels.chunks_exact(4).any(|pixel| pixel[3] != 0);
-    if !has_alpha {
-        let mut mask_header: BITMAPINFO = std::mem::zeroed();
-        mask_header.bmiHeader.biSize = size_of::<BITMAPINFOHEADER>() as u32;
-        mask_header.bmiHeader.biWidth = width;
-        mask_header.bmiHeader.biHeight = -height;
-        mask_header.bmiHeader.biPlanes = 1;
-        mask_header.bmiHeader.biBitCount = 32;
-        mask_header.bmiHeader.biCompression = BI_RGB;
-        let mut mask_pixels = vec![0u8; width as usize * height as usize * 4];
-        if !mask.is_null() && read_dibits(mask, height, &mut mask_header, &mut mask_pixels) {
-            for (pixel, mask_pixel) in pixels.chunks_exact_mut(4).zip(mask_pixels.chunks_exact(4)) {
-                let transparent = mask_pixel[0] > 127;
-                pixel[3] = if transparent { 0 } else { 255 };
-            }
-        } else {
-            for pixel in pixels.chunks_exact_mut(4) {
-                pixel[3] = 255;
+        // Modern shell icons carry a real alpha channel.  Legacy icons rely on the
+        // monochrome AND mask, which has to be applied manually.
+        let has_alpha = pixels.chunks_exact(4).any(|pixel| pixel[3] != 0);
+        if !has_alpha {
+            let mut mask_header: BITMAPINFO = std::mem::zeroed();
+            mask_header.bmiHeader.biSize = size_of::<BITMAPINFOHEADER>() as u32;
+            mask_header.bmiHeader.biWidth = width;
+            mask_header.bmiHeader.biHeight = -height;
+            mask_header.bmiHeader.biPlanes = 1;
+            mask_header.bmiHeader.biBitCount = 32;
+            mask_header.bmiHeader.biCompression = BI_RGB;
+            let mut mask_pixels = vec![0u8; width as usize * height as usize * 4];
+            if !mask.is_null() && read_dibits(mask, height, &mut mask_header, &mut mask_pixels) {
+                for (pixel, mask_pixel) in
+                    pixels.chunks_exact_mut(4).zip(mask_pixels.chunks_exact(4))
+                {
+                    let transparent = mask_pixel[0] > 127;
+                    pixel[3] = if transparent { 0 } else { 255 };
+                }
+            } else {
+                for pixel in pixels.chunks_exact_mut(4) {
+                    pixel[3] = 255;
+                }
             }
         }
-    }
 
-    // GetDIBits returns BGRA.
-    for pixel in pixels.chunks_exact_mut(4) {
-        pixel.swap(0, 2);
+        // GetDIBits returns BGRA.
+        for pixel in pixels.chunks_exact_mut(4) {
+            pixel.swap(0, 2);
+        }
+        Some(IconImage {
+            width: width as u32,
+            height: height as u32,
+            rgba: pixels,
+        })
     }
-    Some(IconImage {
-        width: width as u32,
-        height: height as u32,
-        rgba: pixels,
-    })
 }
 
 unsafe fn read_dibits(
@@ -399,19 +405,21 @@ unsafe fn read_dibits(
     header: &mut BITMAPINFO,
     buffer: &mut [u8],
 ) -> bool {
-    let dc = CreateCompatibleDC(std::ptr::null_mut());
-    if dc.is_null() {
-        return false;
+    unsafe {
+        let dc = CreateCompatibleDC(std::ptr::null_mut());
+        if dc.is_null() {
+            return false;
+        }
+        let copied = GetDIBits(
+            dc,
+            bitmap,
+            0,
+            height as u32,
+            buffer.as_mut_ptr() as *mut c_void,
+            header,
+            DIB_RGB_COLORS,
+        );
+        DeleteDC(dc);
+        copied != 0
     }
-    let copied = GetDIBits(
-        dc,
-        bitmap,
-        0,
-        height as u32,
-        buffer.as_mut_ptr() as *mut c_void,
-        header,
-        DIB_RGB_COLORS,
-    );
-    DeleteDC(dc);
-    copied != 0
 }

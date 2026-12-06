@@ -7,7 +7,7 @@ use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
 
 use windows_sys::Win32::Storage::FileSystem::{
-    GetFileAttributesW, SetFileAttributesW, FILE_ATTRIBUTE_HIDDEN,
+    FILE_ATTRIBUTE_HIDDEN, GetFileAttributesW, SetFileAttributesW,
 };
 use windows_sys::Win32::UI::Shell::{IsUserAnAdmin, SHLoadIndirectString, ShellExecuteW};
 use windows_sys::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
@@ -89,7 +89,7 @@ pub fn expand_env(value: &str) -> String {
     if !value.contains('%') {
         return value.to_owned();
     }
-    extern "system" {
+    unsafe extern "system" {
         fn ExpandEnvironmentStringsW(lp_src: *const u16, lp_dst: *mut u16, n_size: u32) -> u32;
     }
     let source = to_wide(value);

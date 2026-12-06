@@ -9,8 +9,8 @@
 //! bit views are read independently.
 
 use std::io;
-use winreg::enums::*;
 use winreg::RegKey;
+use winreg::enums::*;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Hive {
@@ -231,11 +231,7 @@ pub fn parse_full_path(path: &str) -> Vec<RegRef> {
         "HKEY_CLASSES_ROOT" | "HKCR" => classes_candidates(rest),
         "HKEY_CURRENT_USER" | "HKCU" => {
             let r = RegRef::new(Hive::Hkcu, rest);
-            if r.exists() {
-                vec![r]
-            } else {
-                Vec::new()
-            }
+            if r.exists() { vec![r] } else { Vec::new() }
         }
         "HKEY_LOCAL_MACHINE" | "HKLM" => {
             let mut refs = Vec::new();

@@ -7,12 +7,13 @@
 ```text
 .
 ├─ src/                      Vue 3 前端
-│  ├─ App.vue                主界面、状态、场景列表、详情、设置、关于、对话框
+│  ├─ App.vue                应用壳、共享状态、扫描/搜索/命令编排
 │  ├─ api.ts                 Tauri invoke 封装
 │  ├─ types.ts               前后端共享 DTO 类型
-│  ├─ components/ItemIcon.vue
+│  ├─ components/            顶栏、侧栏、场景、列表、详情、设置、关于、对话框
+│  ├─ utils/scenes.ts        场景分组、颜色、标题与详情文本工具
 │  ├─ styles.css             Element Plus 主题变量与少量布局样式
-│  ├─ main.ts
+│  ├─ main.ts                挂载入口与窗口显示兜底
 │  └─ env.d.ts
 ├─ src-tauri/                Tauri / Rust 后端
 │  ├─ src/
@@ -45,6 +46,10 @@
 - 前端：Vue 3.5，TypeScript 5.9，Vite 8，Element Plus 2.14，`@element-plus/icons-vue`。
 - 渲染：Tauri WebView2。
 - 目标：Windows 10 / Windows 11 x64。
+
+### 启动与主题
+
+窗口在 `tauri.conf.json` 中以 `visible: false` 创建，主题通过 `getSettings()` 读取并应用后，才由前端调用 `show()`；`index.html` 与 `main.ts` 还提供了首屏背景和 3 秒兜底显示，避免先闪白/闪错主题。切换主题时会同步写入 `localStorage('cmm-theme')`，供下一次首屏同步取用。
 
 ## 构建与开发
 

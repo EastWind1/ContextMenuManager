@@ -10,13 +10,13 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, OnceLock};
 
+use winreg::RegKey;
 use winreg::enums::{
     HKEY_CLASSES_ROOT, HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, KEY_READ, KEY_WRITE,
 };
-use winreg::RegKey;
 
 use crate::config::Settings;
-use crate::scan::{is_graphic_text, ItemKind, MenuItem, ToggleKind};
+use crate::scan::{ItemKind, MenuItem, ToggleKind, is_graphic_text};
 use crate::scenes::SceneId;
 use crate::winutil;
 

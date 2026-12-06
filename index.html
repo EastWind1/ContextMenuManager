@@ -4,6 +4,36 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>上下文菜单管理器</title>
+    <script>
+      // Apply the persisted theme before first paint to avoid a flash of the
+      // wrong background. The app mirrors this value whenever the theme changes.
+      ;(function () {
+        var theme = 'dark'
+        try {
+          theme = localStorage.getItem('cmm-theme') || 'dark'
+        } catch (error) {
+          theme = 'dark'
+        }
+        document.documentElement.classList.add(theme === 'light' ? 'light' : 'dark')
+      })()
+    </script>
+    <style>
+      html {
+        background: #0a0e16;
+      }
+      html.light {
+        background: #f3f6fb;
+      }
+      html,
+      body,
+      #app {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        background: inherit;
+      }
+    </style>
   </head>
   <body>
     <div id="app"></div>
