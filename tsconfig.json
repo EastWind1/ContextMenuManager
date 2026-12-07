@@ -5,6 +5,7 @@
     "module": "ESNext",
     "lib": ["ES2021", "DOM"],
     "skipLibCheck": true,
+    "types": ["element-plus/global"],
 
     /* Bundler mode */
     "moduleResolution": "bundler",
